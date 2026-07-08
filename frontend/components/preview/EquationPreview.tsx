@@ -1,4 +1,5 @@
 import { BlockMath } from "react-katex";
+import { convertToLatex } from "../../lib/latex";
 
 
 interface Props {
@@ -40,14 +41,14 @@ export default function EquationPreview({
         if (lowerLimit && upperLimit) {
 
             latex =
-            `\\int_{${lowerLimit}}^{${upperLimit}} ${expression || ""}\\,dx`;
+            `\\int_{${lowerLimit}}^{${upperLimit}} ${convertToLatex(expression)}\\,dx`;
 
         }
 
         else {
 
             latex =
-            `\\int ${expression || ""}\\,dx`;
+            `\\int ${convertToLatex(expression)}\\,dx`;
 
         }
 
@@ -60,7 +61,7 @@ export default function EquationPreview({
 
 
         latex =
-        `\\frac{d}{dx}\\left(${expression || ""}\\right)`;
+        `\\frac{d}{dx}\\left(${convertToLatex(expression)}\\right)`;
 
     }
 

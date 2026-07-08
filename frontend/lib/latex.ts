@@ -1,164 +1,54 @@
-export function formatLatex(input: string): string {
+export function convertToLatex(expression: string) {
 
-    let expression = input;
-
-    // Mathematical functions
-
-    expression = expression
-        .replaceAll("sin", "\\sin")
-        .replaceAll("cos", "\\cos")
-        .replaceAll("tan", "\\tan")
-        .replaceAll("asin", "\\arcsin")
-        .replaceAll("acos", "\\arccos")
-        .replaceAll("atan", "\\arctan")
-        .replaceAll("ln", "\\ln")
-        .replaceAll("log", "\\log")
-        .replaceAll("pi", "\\pi")
-        .replaceAll("theta", "\\theta")
-        .replaceAll("alpha", "\\alpha")
-        .replaceAll("beta", "\\beta")
-        .replaceAll("gamma", "\\gamma")
-        .replaceAll("delta", "\\delta")
-        .replaceAll("epsilon", "\\epsilon")
-        .replaceAll("lambda", "\\lambda")
-        .replaceAll("mu", "\\mu")
-        .replaceAll("sigma", "\\sigma")
-        .replaceAll("omega", "\\omega");
+    let latex = expression;
 
 
+    // Powers:
+    // x^(2x) -> x^{2x}
 
-    // sqrt(x)
+    latex = latex.replace(
+        /\^\((.*?)\)/g,
+        "^{$1}"
+    );
 
-    expression = expression.replace(
+
+    // Square root:
+    // sqrt(x) -> \sqrt{x}
+
+    latex = latex.replace(
         /sqrt\((.*?)\)/g,
         "\\sqrt{$1}"
     );
 
 
+    // Trigonometric functions
 
-    // abs(x)
-
-    expression = expression.replace(
-        /abs\((.*?)\)/g,
-        "\\left|$1\\right|"
+    latex = latex.replace(
+        /sin\(/g,
+        "\\sin("
     );
 
 
-
-    // Powers
-
-    while (expression.includes("^(")) {
-
-        const start = expression.indexOf("^(");
-
-        const open = start + 1;
-
-        let count = 0;
-
-        let end = -1;
-
-        for (let i = open; i < expression.length; i++) {
-
-            if (expression[i] === "(")
-                count++;
-
-            if (expression[i] === ")") {
-
-                count--;
-
-                if (count === 0) {
-
-                    end = i;
-
-                    break;
-
-                }
-
-            }
-
-        }
-
-        if (end === -1)
-            break;
-
-        const inside = expression.substring(
-            open + 1,
-            end
-        );
-
-        expression =
-            expression.substring(0, start)
-            +
-            "^{" + inside + "}"
-            +
-            expression.substring(end + 1);
-
-    }
+    latex = latex.replace(
+        /cos\(/g,
+        "\\cos("
+    );
 
 
-
-    // Multiplication dot
-
-    expression = expression.replaceAll("*", "\\cdot ");
-
-
-
-    return expression;
-
-}
+    latex = latex.replace(
+        /tan\(/g,
+        "\\tan("
+    );
 
 
+    // pi
 
-export function buildExpression(
-
-    operation: string,
-
-    expression: string,
-
-    lower: string,
-
-    upper: string
-
-): string {
-
-    const latex = formatLatex(expression);
-
-    if (operation === "integrate") {
-
-        if (!expression)
-            return "\\int";
-
-        if (lower || upper) {
-
-            return `
-                \\int_{${lower || "?"}}
-                ^{${upper || "?"}}
-                ${latex}
-                \\,dx
-            `;
-
-        }
-
-        return `
-            \\int
-            ${latex}
-            \\,dx
-        `;
-
-    }
+    latex = latex.replace(
+        /pi/g,
+        "\\pi"
+    );
 
 
-
-    if (!expression)
-        return "\\frac{d}{dx}";
-
-
-
-    return `
-        \\frac{d}{dx}
-        \\left(
-        ${latex}
-        \\right)
-    `;
+    return latex;
 
 }

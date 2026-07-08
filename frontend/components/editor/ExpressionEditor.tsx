@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import EquationPreview from "../preview/EquationPreview";
 
+import MathKeyboard from "./MathKeyboard";
+
 
 export default function ExpressionEditor() {
 
@@ -137,6 +139,12 @@ export default function ExpressionEditor() {
                     "
 
                 />
+                
+                <MathKeyboard
+
+                    onInsert={insertValue}
+
+                />
 
 
             </div>
@@ -202,5 +210,10 @@ export default function ExpressionEditor() {
         </section>
 
     );
+    function insertValue(value:string){
+        setExpression(
+            expression + value
+        );
+    }
 
 }
