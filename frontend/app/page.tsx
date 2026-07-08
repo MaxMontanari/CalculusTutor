@@ -10,6 +10,8 @@ import Card from "../components/ui/Card";
 
 import SolutionPanel from "../components/solution/SolutionPanel";
 
+import ExpressionEditor from "../components/editor/ExpressionEditor";
+
 
 export default function Home() {
 
@@ -45,6 +47,10 @@ export default function Home() {
 
 
                 <Header />
+
+                <ExpressionEditor />
+
+                <SolutionPanel answer={answer}/>
 
 
                 <button
