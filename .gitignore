@@ -1,17 +1,20 @@
 # Node
 frontend/node_modules/
 frontend/.next/
+frontend/.vercel/
 
 # Python
 backend/venv/
 backend/__pycache__/
+backend/.pytest_cache/
 backend/.env
+*.pyc
 
 # VSCode
 .vscode/
 
-# macOS
-.DS_Store
-
 # Windows
 Thumbs.db
+
+# macOS
+.DS_Store
