@@ -3,34 +3,106 @@
 import { useState } from "react";
 
 import EquationPreview from "../preview/EquationPreview";
+import MathKeyboard, { MathButton } from "./MathKeyboard";
 
-import MathKeyboard from "./MathKeyboard";
+interface Props {
 
+    operation: "integral" | "derivative";
 
-export default function ExpressionEditor() {
+    setOperation: React.Dispatch<
+        React.SetStateAction<"integral" | "derivative">
+    >;
 
-    const [operation, setOperation] = useState<
-        "integral" | "derivative"
-    >("integral");
+    expression: string;
 
+    setExpression: React.Dispatch<
+        React.SetStateAction<string>
+    >;
 
-    const [expression, setExpression] = useState("");
+    lowerLimit: string;
 
-    const [lowerLimit, setLowerLimit] = useState("");
+    setLowerLimit: React.Dispatch<
+        React.SetStateAction<string>
+    >;
 
-    const [upperLimit, setUpperLimit] = useState("");
+    upperLimit: string;
 
+    setUpperLimit: React.Dispatch<
+        React.SetStateAction<string>
+    >;
 
+}
+
+export default function ExpressionEditor({
+
+    operation,
+    setOperation,
+
+    expression,
+    setExpression,
+
+    lowerLimit,
+    setLowerLimit,
+
+    upperLimit,
+    setUpperLimit
+
+}: Props) {
+
+    const [cursorPosition, setCursorPosition] = useState(0);
+
+    function insertValue(button: MathButton) {
+
+        const before = expression.slice(0, cursorPosition);
+
+        const after = expression.slice(cursorPosition);
+
+        const newExpression =
+            before +
+            button.value +
+            after;
+
+        setExpression(newExpression);
+
+        const offset =
+            button.cursorOffset ?? 0;
+
+        const newCursor =
+            cursorPosition +
+            button.value.length +
+            offset;
+
+        setCursorPosition(newCursor);
+
+        setTimeout(() => {
+
+            const input =
+                document.querySelector(
+                    'input[data-expression="true"]'
+                ) as HTMLInputElement | null;
+
+            if (input) {
+
+                input.focus();
+
+                input.setSelectionRange(
+                    newCursor,
+                    newCursor
+                );
+
+            }
+
+        }, 0);
+
+    }
 
     return (
 
         <section className="space-y-8">
 
-
             {/* Operation selector */}
 
             <div className="flex gap-4">
-
 
                 <button
 
@@ -43,10 +115,8 @@ export default function ExpressionEditor() {
                         transition
                         ${
                             operation === "integral"
-                            ?
-                            "bg-blue-600 text-white"
-                            :
-                            "bg-zinc-800 text-zinc-300"
+                                ? "bg-blue-600 text-white"
+                                : "bg-zinc-800 text-zinc-300"
                         }
                     `}
 
@@ -55,8 +125,6 @@ export default function ExpressionEditor() {
                     ∫ Integral
 
                 </button>
-
-
 
                 <button
 
@@ -69,10 +137,8 @@ export default function ExpressionEditor() {
                         transition
                         ${
                             operation === "derivative"
-                            ?
-                            "bg-blue-600 text-white"
-                            :
-                            "bg-zinc-800 text-zinc-300"
+                                ? "bg-blue-600 text-white"
+                                : "bg-zinc-800 text-zinc-300"
                         }
                     `}
 
@@ -82,12 +148,9 @@ export default function ExpressionEditor() {
 
                 </button>
 
-
             </div>
 
-
-
-            {/* Preview */}
+            {/* Live preview */}
 
             <EquationPreview
 
@@ -101,69 +164,85 @@ export default function ExpressionEditor() {
 
             />
 
-
-
-            {/* Expression input */}
+            {/* Function */}
 
             <div>
 
-
-                <label className="text-zinc-400">
+                <label className="block mb-2 text-zinc-400">
 
                     Function
 
                 </label>
 
-
                 <input
+
+                    data-expression="true"
 
                     value={expression}
 
-                    onChange={(e)=>
-                        setExpression(e.target.value)
-                    }
+                    onChange={(e) => {
+
+                        setExpression(e.target.value);
+
+                        setCursorPosition(
+                            e.target.selectionStart || 0
+                        );
+
+                    }}
+
+                    onClick={(e) => {
+
+                        setCursorPosition(
+                            e.currentTarget.selectionStart || 0
+                        );
+
+                    }}
+
+                    onKeyUp={(e) => {
+
+                        setCursorPosition(
+                            e.currentTarget.selectionStart || 0
+                        );
+
+                    }}
 
                     placeholder="Example: x^2 + sin(x)"
 
                     className="
-                        mt-2
                         w-full
                         rounded-xl
-                        bg-zinc-800
                         border
                         border-zinc-700
+                        bg-zinc-900
                         p-4
-                        text-white
+                        text-lg
                         outline-none
                         focus:border-blue-500
                     "
 
                 />
-                
+
                 <MathKeyboard
 
                     onInsert={insertValue}
 
                 />
 
-
             </div>
 
-
-
-            {/* Limits */}
+            {/* Integration limits */}
 
             {
+
                 operation === "integral" && (
 
                     <div className="grid grid-cols-2 gap-4">
-
 
                         <input
 
                             value={lowerLimit}
 
-                            onChange={(e)=>
+                            onChange={(e) =>
                                 setLowerLimit(e.target.value)
                             }
 
@@ -171,20 +250,21 @@ export default function ExpressionEditor() {
 
                             className="
                                 rounded-xl
-                                bg-zinc-800
                                 border
                                 border-zinc-700
+                                bg-zinc-900
                                 p-4
+                                outline-none
+                                focus:border-blue-500
                             "
 
                         />
-
 
                         <input
 
                             value={upperLimit}
 
-                            onChange={(e)=>
+                            onChange={(e) =>
                                 setUpperLimit(e.target.value)
                             }
 
@@ -192,28 +272,24 @@ export default function ExpressionEditor() {
 
                             className="
                                 rounded-xl
-                                bg-zinc-800
                                 border
                                 border-zinc-700
+                                bg-zinc-900
                                 p-4
+                                outline-none
+                                focus:border-blue-500
                             "
 
                         />
 
-
                     </div>
 
                 )
-            }
 
+            }
 
         </section>
 
     );
-    function insertValue(value:string){
-        setExpression(
-            expression + value
-        );
-    }
 
 }

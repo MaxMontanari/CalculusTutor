@@ -1,49 +1,65 @@
 "use client";
 
-interface Props {
-
-    onInsert: (value: string) => void;
-
+export interface MathButton {
+    label: string;
+    value: string;
+    cursorOffset?: number;
 }
 
+interface Props {
+    onInsert: (button: MathButton) => void;
+}
 
-export default function MathKeyboard({
+export default function MathKeyboard({ onInsert }: Props) {
 
-    onInsert
-
-}: Props) {
-
-
-    const buttons = [
+    const buttons: MathButton[] = [
 
         {
             label: "x²",
-            value: "^(2)"
+            value: "^(2)",
+            cursorOffset: 2
         },
 
         {
             label: "xⁿ",
-            value: "^()"
+            value: "^()",
+            cursorOffset: -1
         },
 
         {
             label: "√",
-            value: "sqrt()"
+            value: "sqrt()",
+            cursorOffset: -1
+        },
+
+        {
+            label: "⅟",
+            value: "frac()()",
+            cursorOffset: -3
         },
 
         {
             label: "sin",
-            value: "sin()"
+            value: "sin()",
+            cursorOffset: -1
         },
 
         {
             label: "cos",
-            value: "cos()"
+            value: "cos()",
+            cursorOffset: -1
         },
 
         {
             label: "tan",
-            value: "tan()"
+            value: "tan()",
+            cursorOffset: -1
+        },
+
+        {
+            label: "ln",
+            value: "ln()",
+            cursorOffset: -1
         },
 
         {
@@ -57,26 +73,6 @@ export default function MathKeyboard({
         },
 
         {
-            label: "÷",
-            value: "/"
-        },
-
-        {
-            label: "×",
-            value: "*"
-        },
-
-        {
-            label: "+",
-            value: "+"
-        },
-
-        {
-            label: "-",
-            value: "-"
-        },
-
-        {
             label: "(",
             value: "("
         },
@@ -84,85 +80,39 @@ export default function MathKeyboard({
         {
             label: ")",
             value: ")"
-        },
-        
-        {
-            label:"x",
-            value:"x"
-        },
-
-        {
-            label:"y",
-            value:"y"
-        },
-
-        {
-            label:"0",
-            value:"0"
-        },
-
-        {
-            label:"1",
-            value:"1"
-        },
-
-        {
-            label:"2",
-            value:"2"
-        },
-
-        {
-            label:"3",
-            value:"3"
-        },
+        }
 
     ];
 
-
-
     return (
 
-        <div
+        <div className="grid grid-cols-4 gap-2 mt-5">
 
-            className="
-                grid
-                grid-cols-4
-                gap-3
-                mt-6
-            "
+            {buttons.map(button => (
 
-        >
+                <button
 
-            {
-                buttons.map((button)=>(
+                    key={button.label}
 
-                    <button
+                    onClick={() => onInsert(button)}
 
-                        key={button.label}
+                    className="
+                        h-10
+                        rounded-lg
+                        bg-zinc-800
+                        hover:bg-zinc-700
+                        text-sm
+                        text-zinc-200
+                        transition
+                    "
 
-                        onClick={() =>
-                            onInsert(button.value)
-                        }
+                >
 
-                        className="
-                            rounded-xl
-                            bg-zinc-800
-                            hover:bg-zinc-700
-                            py-3
-                            text-lg
-                            text-white
-                            transition
-                        "
+                    {button.label}
 
-                    >
+                </button>
 
-                        {button.label}
-
-                    </button>
-
-                ))
-            }
-
+            ))}
 
         </div>
 

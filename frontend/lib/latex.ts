@@ -1,52 +1,140 @@
-export function convertToLatex(expression: string) {
+function convertParentheses(expression: string) {
 
-    let latex = expression;
+    let result = "";
 
-
-    // Powers:
-    // x^(2x) -> x^{2x}
-
-    latex = latex.replace(
-        /\^\((.*?)\)/g,
-        "^{$1}"
-    );
+    let i = 0;
 
 
-    // Square root:
-    // sqrt(x) -> \sqrt{x}
-
-    latex = latex.replace(
-        /sqrt\((.*?)\)/g,
-        "\\sqrt{$1}"
-    );
+    while(i < expression.length) {
 
 
-    // Trigonometric functions
-
-    latex = latex.replace(
-        /sin\(/g,
-        "\\sin("
-    );
+        if(expression[i] === "^" && expression[i+1] === "(") {
 
 
-    latex = latex.replace(
-        /cos\(/g,
-        "\\cos("
-    );
+            let start = i + 2;
+
+            let depth = 1;
+
+            let end = start;
 
 
-    latex = latex.replace(
-        /tan\(/g,
-        "\\tan("
-    );
+
+            while(end < expression.length && depth > 0) {
 
 
-    // pi
+                if(expression[end] === "(")
+                    depth++;
 
-    latex = latex.replace(
-        /pi/g,
-        "\\pi"
-    );
+
+                if(expression[end] === ")")
+                    depth--;
+
+
+                end++;
+
+            }
+
+
+
+            const content =
+                expression.substring(
+                    start,
+                    end-1
+                );
+
+
+
+            result +=
+                "^{" +
+                convertParentheses(content) +
+                "}";
+
+
+            i = end;
+
+
+        }
+
+        else {
+
+
+            result += expression[i];
+
+            i++;
+
+        }
+
+    }
+
+
+    return result;
+
+}
+
+
+
+function convertFunctions(expression:string){
+
+
+    let result = expression;
+
+
+    result =
+        result.replace(
+            /sqrt\((.*?)\)/g,
+            "\\sqrt{$1}"
+        );
+
+
+    result =
+        result.replace(
+            /sin\(/g,
+            "\\sin("
+        );
+
+
+    result =
+        result.replace(
+            /cos\(/g,
+            "\\cos("
+        );
+
+
+    result =
+        result.replace(
+            /tan\(/g,
+            "\\tan("
+        );
+
+
+    result =
+        result.replace(
+            /pi/g,
+            "\\pi"
+        );
+
+    result =
+        result.replace(
+            /frac\((.*?)\)\((.*?)\)/g,
+            "\\frac{$1}{$2}"
+        );
+
+
+    return result;
+
+}
+
+
+
+export function convertToLatex(expression:string){
+
+
+    let latex =
+        convertParentheses(expression);
+
+
+    latex =
+        convertFunctions(latex);
 
 
     return latex;

@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
+from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
@@ -13,9 +14,25 @@ client = OpenAI(
 
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class Problem(BaseModel):
-    question: str
+
+    operation: str
+
+    expression: str
+
+    lowerLimit: str = ""
+
+    upperLimit: str = ""
 
 
 @app.get("/")
@@ -29,17 +46,26 @@ def home():
 def solve(problem: Problem):
 
     prompt = f"""
-You are a calculus professor.
+You are an expert university calculus professor.
 
-Solve the following exercise.
+Task:
+- Solve the problem step by step.
+- Never skip algebraic manipulations.
+- Explain every theorem used.
+- Use beautiful LaTeX.
+- Put the final answer inside a boxed equation.
 
-Show every step.
+Operation:
+{problem.operation}
 
-Use LaTeX.
+Expression:
+{problem.expression}
 
-Problem:
+Lower integration limit:
+{problem.lowerLimit}
 
-{problem.question}
+Upper integration limit:
+{problem.upperLimit}
 """
 
     try:
@@ -52,42 +78,29 @@ Problem:
         #    "answer": response.output_text
         #}
         return {
-            "answer": """
-# Solution
 
-We want to compute
+    "answer": f"""
+### Request received
 
-$$
-\\int x^2\\sin(x)\\,dx
-$$
+Operation: {problem.operation}
 
-## Step 1
+Expression:
 
-Use integration by parts.
+{problem.expression}
 
-Choose
+Lower limit:
 
-- u = x²
-- dv = sin(x)dx
+{problem.lowerLimit}
 
-## Step 2
+Upper limit:
 
-Differentiate and integrate.
+{problem.upperLimit}
 
-du = 2x dx
+The OpenAI API is currently disabled because the account has no available quota.
 
-v = -cos(x)
-
-## Step 3
-
-Apply integration by parts.
-
-## Final Answer
-
-$$
--x^2\\cos(x)+2x\\sin(x)+2\\cos(x)+C
-$$
+Once the API is enabled, this simulated response will be replaced by the AI-generated solution.
 """
+
 }
 
     except Exception as e:
