@@ -1,65 +1,102 @@
+"use client";
+
+import SolutionSection from "./SolutionSection";
+import FinalAnswerCard from "./FinalAnswerCard";
+
+import { Solution } from "../../types/solution";
+
 interface Props {
 
-    answer: string;
+    solution: Solution | null;
 
 }
 
-
 export default function SolutionPanel({
 
-    answer
+    solution
 
 }: Props) {
 
+    if (!solution) {
+
+        return null;
+
+    }
 
     return (
 
-        <section className="mt-10">
-
-
-            <h2
-
-                className="
-                    text-2xl
-                    font-bold
-                    mb-4
-                    text-white
-                "
-
-            >
-
-                Solution
-
-            </h2>
-
-
+        <section
+            className="
+                mt-8
+                space-y-6
+            "
+        >
 
             <div
-
                 className="
-                    min-h-72
-                    rounded-xl
-                    bg-zinc-800
-                    border
-                    border-zinc-700
-                    p-6
-                    text-zinc-200
-                    whitespace-pre-wrap
+                    flex
+                    items-center
+                    gap-3
                 "
-
             >
 
-                {
+                <div className="h-px flex-1 bg-zinc-800"/>
 
-                    answer ||
+                <h2
+                    className="
+                        text-2xl
+                        font-bold
+                        text-white
+                    "
+                >
 
-                    "Your AI solution will appear here."
+                    Solution
 
-                }
+                </h2>
 
+                <div className="h-px flex-1 bg-zinc-800"/>
 
             </div>
 
+            <SolutionSection
+
+                title="Problem"
+
+                content={solution.problem}
+
+                defaultOpen={true}
+
+            />
+
+            {
+
+                solution.steps.map(
+
+                    (step, index) => (
+
+                        <SolutionSection
+
+                            key={index}
+
+                            title={step.title}
+
+                            content={step.content}
+
+                            defaultOpen={index === 0}
+
+                        />
+
+                    )
+
+                )
+
+            }
+
+            <FinalAnswerCard
+
+                answer={solution.finalAnswer}
+
+            />
 
         </section>
 
