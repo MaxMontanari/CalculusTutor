@@ -5,17 +5,110 @@ import FinalAnswerCard from "./FinalAnswerCard";
 
 import { Solution } from "../../types/solution";
 
+
 interface Props {
 
     solution: Solution | null;
 
+    loading: boolean;
+
 }
+
 
 export default function SolutionPanel({
 
-    solution
+    solution,
+
+    loading
 
 }: Props) {
+
+
+    if (loading) {
+
+        return (
+
+            <section
+                className="
+                    mt-8
+                    flex
+                    flex-col
+                    items-center
+                    justify-center
+                    py-12
+                    text-zinc-300
+                "
+            >
+
+                <div
+                    className="
+                        flex
+                        gap-3
+                        mb-6
+                    "
+                >
+
+                    <span
+                        className="
+                            w-3
+                            h-3
+                            rounded-full
+                            bg-blue-500
+                            animate-bounce
+                        "
+                    />
+
+                    <span
+                        className="
+                            w-3
+                            h-3
+                            rounded-full
+                            bg-blue-500
+                            animate-bounce
+                            [animation-delay:200ms]
+                        "
+                    />
+
+                 <span
+                    className="
+                            w-3
+                            h-3
+                            rounded-full
+                            bg-blue-500
+                            animate-bounce
+                            [animation-delay:400ms]
+                        "
+                    />
+
+                </div>
+
+
+                <p
+                    className="
+                        text-xl
+                        font-medium
+                    "
+                >
+                    Solving problem...
+                </p>
+
+
+                <p
+                    className="
+                        text-sm
+                        text-zinc-500
+                        mt-2
+                    "
+                >
+                    The AI professor is working through the solution.
+                </p>
+
+            </section>
+
+        );
+
+    }
+
 
     if (!solution) {
 

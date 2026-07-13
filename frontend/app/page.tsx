@@ -170,7 +170,25 @@ export default function Home() {
 
                     solution={solution}
 
+                    loading={loading}
+
                 />
+
+                <footer
+                    className="
+                        mt-10
+                        pt-6
+                        border-t
+                        border-zinc-800
+                        text-center
+                        text-sm
+                        text-zinc-500
+                    "
+                >
+
+                    Created by MAX
+
+                </footer>
 
 
             </Card>

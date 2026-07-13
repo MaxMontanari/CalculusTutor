@@ -26,13 +26,24 @@ export default function MarkdownRenderer({
     return (
 
         <div
-
             className="
-                prose
-                prose-invert
-                max-w-none
-            "
+            prose
+            prose-invert
+            max-w-none
 
+            text-lg
+
+            prose-p:text-lg
+            prose-p:leading-8
+
+            prose-li:text-lg
+            prose-li:leading-8
+
+            prose-headings:text-xl
+            prose-headings:text-white
+
+            prose-strong:text-white
+            "
         >
 
             <ReactMarkdown

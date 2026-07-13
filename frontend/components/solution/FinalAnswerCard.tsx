@@ -1,6 +1,8 @@
 "use client";
 
-import MathRenderer from "./MathRenderer";
+import { BlockMath } from "react-katex";
+
+import "katex/dist/katex.min.css";
 
 
 interface Props {
@@ -23,10 +25,12 @@ export default function FinalAnswerCard({
 
             className="
                 rounded-xl
-                border
-                border-blue-500
                 bg-zinc-900
+                border
+                border-blue-600/40
                 p-6
+                mt-6
+                final-answer
             "
 
         >
@@ -35,7 +39,8 @@ export default function FinalAnswerCard({
 
                 className="
                     text-xl
-                    font-bold
+                    font-semibold
+                    text-white
                     mb-4
                 "
 
@@ -46,11 +51,22 @@ export default function FinalAnswerCard({
             </h3>
 
 
-            <MathRenderer
+            <div
 
-                math={answer}
+                className="
+                    text-white
+                    overflow-x-auto
+                "
 
-            />
+            >
+
+                <BlockMath
+
+                    math={answer}
+
+                />
+
+            </div>
 
 
         </div>
