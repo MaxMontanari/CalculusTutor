@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import EquationPreview from "../preview/EquationPreview";
 
@@ -41,16 +41,15 @@ export default function ExpressionEditor({
     >("integral");
 
 
+
     const [expression, setExpression] =
         useState("");
 
 
-    const [cursorPosition, setCursorPosition] =
-        useState(0);
-
 
     const [lowerLimit, setLowerLimit] =
         useState("");
+
 
 
     const [upperLimit, setUpperLimit] =
@@ -58,57 +57,139 @@ export default function ExpressionEditor({
 
 
 
+    const [activeInput, setActiveInput] =
+        useState<
+            "expression" | "lower" | "upper"
+        >("expression");
+
+
+
+    // Separate cursor positions
+
+    const [expressionCursor, setExpressionCursor] =
+        useState(0);
+
+
+    const [lowerCursor, setLowerCursor] =
+        useState(0);
+
+
+    const [upperCursor, setUpperCursor] =
+        useState(0);
+
+
+
+
+    // Input references
+
+    const expressionRef =
+        useRef<HTMLInputElement | null>(null);
+
+
+    const lowerRef =
+        useRef<HTMLInputElement | null>(null);
+
+
+    const upperRef =
+        useRef<HTMLInputElement | null>(null);
+
+
+
+
+
     function insertValue(button: MathButton) {
 
 
+        let currentValue = "";
+
+        let cursor = 0;
+
+
+
+        if (activeInput === "expression") {
+
+
+            currentValue = expression;
+
+            cursor = expressionCursor;
+
+
+        }
+
+
+        else if (activeInput === "lower") {
+
+
+            currentValue = lowerLimit;
+
+            cursor = lowerCursor;
+
+
+        }
+
+
+        else {
+
+
+            currentValue = upperLimit;
+
+            cursor = upperCursor;
+
+
+        }
+
+
+
+
+
         const before =
-            expression.slice(0, cursorPosition);
+            currentValue.slice(
+                0,
+                cursor
+            );
 
 
         const after =
-            expression.slice(cursorPosition);
+            currentValue.slice(
+                cursor
+            );
 
 
 
-        const newExpression =
+        const newValue =
             before +
             button.value +
             after;
 
 
 
-        setExpression(newExpression);
-
-
 
         const newCursor =
-            cursorPosition +
+
+            cursor +
             button.value.length +
             (button.cursorOffset ?? 0);
 
 
 
-        setCursorPosition(newCursor);
 
 
 
-        setTimeout(() => {
+        if (activeInput === "expression") {
 
 
-            const input =
-                document.querySelector(
-                    'input[data-expression="true"]'
-                ) as HTMLInputElement | null;
+            setExpression(newValue);
+
+            setExpressionCursor(newCursor);
 
 
-
-            if (input) {
-
-
-                input.focus();
+            setTimeout(()=>{
 
 
-                input.setSelectionRange(
+                expressionRef.current?.focus();
+
+
+                expressionRef.current?.setSelectionRange(
 
                     newCursor,
 
@@ -116,12 +197,77 @@ export default function ExpressionEditor({
 
                 );
 
-            }
+
+            },0);
 
 
-        }, 0);
+        }
+
+
+
+        else if (activeInput === "lower") {
+
+
+            setLowerLimit(newValue);
+
+            setLowerCursor(newCursor);
+
+
+            setTimeout(()=>{
+
+
+                lowerRef.current?.focus();
+
+
+                lowerRef.current?.setSelectionRange(
+
+                    newCursor,
+
+                    newCursor
+
+                );
+
+
+            },0);
+
+
+        }
+
+
+
+        else {
+
+
+            setUpperLimit(newValue);
+
+            setUpperCursor(newCursor);
+
+
+            setTimeout(()=>{
+
+
+                upperRef.current?.focus();
+
+
+                upperRef.current?.setSelectionRange(
+
+                    newCursor,
+
+                    newCursor
+
+                );
+
+
+            },0);
+
+
+        }
+
 
     }
+
+
+
 
 
 
@@ -145,22 +291,32 @@ export default function ExpressionEditor({
 
 
 
+
+
+
     return (
 
         <section
+
             className="
                 space-y-8
             "
+
         >
+
+
 
 
             {/* Operation selector */}
 
+
             <div
+
                 className="
                     flex
                     gap-4
                 "
+
             >
 
 
@@ -169,6 +325,7 @@ export default function ExpressionEditor({
                     onClick={() =>
                         setOperation("integral")
                     }
+
 
                     className={`
                         flex-1
@@ -194,11 +351,13 @@ export default function ExpressionEditor({
 
 
 
+
                 <button
 
                     onClick={() =>
                         setOperation("derivative")
                     }
+
 
                     className={`
                         flex-1
@@ -227,7 +386,11 @@ export default function ExpressionEditor({
 
 
 
+
+
+
             {/* Preview */}
+
 
             <EquationPreview
 
@@ -243,20 +406,17 @@ export default function ExpressionEditor({
 
 
 
+
+
+
+
             {/* Function input */}
 
-            <div
-                className="
-                    space-y-3
-                "
-            >
+
+            <div className="space-y-3">
 
 
-                <label
-                    className="
-                        text-zinc-400
-                    "
-                >
+                <label className="text-zinc-400">
 
                     Function
 
@@ -266,11 +426,15 @@ export default function ExpressionEditor({
 
                 <input
 
-                    data-expression="true"
+
+                    ref={expressionRef}
+
 
                     value={expression}
 
-                    onChange={(e) => {
+
+
+                    onChange={(e)=>{
 
 
                         setExpression(
@@ -278,34 +442,48 @@ export default function ExpressionEditor({
                         );
 
 
-                        setCursorPosition(
+                        setExpressionCursor(
+
                             e.target.selectionStart ?? 0
+
                         );
 
 
                     }}
 
 
-                    onClick={(e) => {
+
+                    onClick={(e)=>{
 
 
-                        setCursorPosition(
+                        setActiveInput(
+                            "expression"
+                        );
+
+
+                        setExpressionCursor(
+
                             e.currentTarget.selectionStart ?? 0
+
                         );
 
 
                     }}
 
 
-                    onKeyUp={(e) => {
+
+                    onKeyUp={(e)=>{
 
 
-                        setCursorPosition(
+                        setExpressionCursor(
+
                             e.currentTarget.selectionStart ?? 0
+
                         );
 
 
                     }}
+
 
 
                     className="
@@ -322,45 +500,98 @@ export default function ExpressionEditor({
 
                 />
 
-
-
-                <MathKeyboard
-
-                    onInsert={insertValue}
-
-                />
-
-
             </div>
 
 
 
-            {/* Limits */}
+
+
+
+            {/* Integral limits */}
+
 
             {
 
                 operation === "integral" && (
 
+
                     <div
+
                         className="
                             grid
                             grid-cols-2
                             gap-4
                         "
+
                     >
 
 
+
                         <input
+
+
+                            ref={lowerRef}
+
 
                             value={lowerLimit}
 
-                            onChange={(e) =>
+
+
+                            onChange={(e)=>{
+
+
                                 setLowerLimit(
                                     e.target.value
-                                )
-                            }
+                                );
+
+
+                                setLowerCursor(
+
+                                    e.target.selectionStart ?? 0
+
+                                );
+
+
+                            }}
+
+
+
+                            onClick={(e)=>{
+
+
+                                setActiveInput(
+                                    "lower"
+                                );
+
+
+                                setLowerCursor(
+
+                                    e.currentTarget.selectionStart ?? 0
+
+                                );
+
+
+                            }}
+
+
+
+                            onKeyUp={(e)=>{
+
+
+                                setLowerCursor(
+
+                                    e.currentTarget.selectionStart ?? 0
+
+                                );
+
+
+                            }}
+
+
 
                             placeholder="Lower limit"
+
+
 
                             className="
                                 rounded-xl
@@ -372,20 +603,78 @@ export default function ExpressionEditor({
                             "
 
                         />
+
+
+
+
 
 
 
                         <input
 
+
+                            ref={upperRef}
+
+
                             value={upperLimit}
 
-                            onChange={(e) =>
+
+
+                            onChange={(e)=>{
+
+
                                 setUpperLimit(
                                     e.target.value
-                                )
-                            }
+                                );
+
+
+                                setUpperCursor(
+
+                                    e.target.selectionStart ?? 0
+
+                                );
+
+
+                            }}
+
+
+
+                            onClick={(e)=>{
+
+
+                                setActiveInput(
+                                    "upper"
+                                );
+
+
+                                setUpperCursor(
+
+                                    e.currentTarget.selectionStart ?? 0
+
+                                );
+
+
+                            }}
+
+
+
+                            onKeyUp={(e)=>{
+
+
+                                setUpperCursor(
+
+                                    e.currentTarget.selectionStart ?? 0
+
+                                );
+
+
+                            }}
+
+
 
                             placeholder="Upper limit"
+
+
 
                             className="
                                 rounded-xl
@@ -399,7 +688,9 @@ export default function ExpressionEditor({
                         />
 
 
+
                     </div>
+
 
                 )
 
@@ -407,13 +698,37 @@ export default function ExpressionEditor({
 
 
 
+
+
+
+
+            {/* Keyboard */}
+
+
+            <MathKeyboard
+
+                onInsert={insertValue}
+
+            />
+
+
+
+
+
+
+
             {/* Solve button */}
+
 
             <button
 
+
                 onClick={solve}
 
+
                 disabled={loading}
+
+
 
                 className="
                     w-full
@@ -425,6 +740,7 @@ export default function ExpressionEditor({
                     disabled:bg-zinc-700
                     transition
                 "
+
 
             >
 
@@ -438,7 +754,9 @@ export default function ExpressionEditor({
 
                 }
 
+
             </button>
+
 
 
         </section>

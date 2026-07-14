@@ -18,9 +18,9 @@ def build_prompt(problem: Problem) -> str:
         ):
 
             exercise = (
-                f"Compute the definite integral:\n\n"
-                f"Integral limits: "
-                f"{problem.lowerLimit} to {problem.upperLimit}\n\n"
+                f"Compute the definite integral.\n\n"
+                f"Lower limit: {problem.lowerLimit}\n"
+                f"Upper limit: {problem.upperLimit}\n\n"
                 f"Function:\n"
                 f"{problem.expression}"
             )
@@ -32,30 +32,79 @@ def build_prompt(problem: Problem) -> str:
                 f"{problem.expression}"
             )
 
-
     return f"""
-You are a university calculus professor.
+You are an expert university calculus professor.
 
-Solve the following problem and teach the student.
+Solve the problem carefully and teach the student.
 
-Return a structured solution.
+GENERAL RULES
 
-Requirements:
+- Restate the problem briefly.
+- Show the mathematical reasoning step by step.
+- Keep explanations concise.
+- Do not skip important calculations.
 
-- Restate the problem briefly and only once.
-- Provide clear solution steps.
-- Keep explanations concise but rigorous.
-- Avoid unnecessary details for simple problems.
+MARKDOWN RULES
 
-For step content:
-- Use Markdown.
-- Use LaTeX for mathematical expressions.
-- Inline math uses $...$.
-- Display equations use $$...$$.
+Return valid GitHub Markdown.
 
-The finalAnswer field must contain only the final mathematical result.
-It must be a single LaTeX expression.
-Do not include explanations in finalAnswer.
+MATHEMATICS RULES
+
+Inline mathematics MUST use:
+
+$...$
+
+Display mathematics MUST use:
+
+$$
+...
+$$
+
+Never use:
+
+\\(
+\\)
+
+Never use:
+
+\\[
+\\]
+
+Never write LaTeX outside math delimiters.
+
+Every display equation must be separated from the surrounding text by a blank line.
+
+Correct example:
+
+The chain rule gives
+
+$$
+\\frac{{d}}{{dx}}\\cos(x^2+1)
+=
+-\\sin(x^2+1)\\cdot2x
+$$
+
+Continue the explanation afterwards.
+
+FINAL ANSWER
+
+The finalAnswer field must contain ONLY one LaTeX expression.
+
+Example:
+
+\\boxed{{-2x\\sin(x^2+1)}}
+
+Do not include words.
+Do not include Markdown.
+Do not include $$.
+
+Before returning your answer, verify that:
+
+- the JSON is valid;
+- every Markdown block is valid;
+- every $ has a matching closing $;
+- every $$ has a matching closing $$;
+- no LaTeX command appears outside math mode.
 
 Problem:
 

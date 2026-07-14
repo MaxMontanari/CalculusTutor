@@ -27,12 +27,6 @@ export default function MathKeyboard({ onInsert }: Props) {
         },
 
         {
-            label: "√",
-            value: "sqrt()",
-            cursorOffset: -1
-        },
-
-        {
             label: "⅟",
             value: "frac()()",
             cursorOffset: -3
@@ -80,7 +74,12 @@ export default function MathKeyboard({ onInsert }: Props) {
         {
             label: ")",
             value: ")"
-        }
+        },
+
+        {
+            label: "∞",
+            value: "\\infty"
+        },
 
     ];
 

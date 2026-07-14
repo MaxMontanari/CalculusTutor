@@ -6,6 +6,8 @@ from models import Problem, Solution
 
 from ai import solve_calculus_problem
 
+import traceback
+
 
 
 app = FastAPI(
@@ -58,17 +60,6 @@ def solve(problem: Problem):
 
     except Exception as e:
 
-        print("\n========== ERROR ==========")
+        traceback.print_exc()
 
-        print(str(e))
-
-        print("===========================\n")
-
-
-        raise HTTPException(
-
-            status_code=500,
-
-            detail=str(e)
-
-        )
+        raise

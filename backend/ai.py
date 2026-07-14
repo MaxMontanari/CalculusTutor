@@ -6,6 +6,8 @@ from prompts import build_prompt
 
 from dotenv import load_dotenv
 
+from formatter import repair_markdown
+
 import os
 
 
@@ -27,7 +29,7 @@ def solve_calculus_problem(problem: Problem) -> Solution:
 
     response = client.chat.completions.parse(
 
-        model="gpt-5-mini",
+        model="gpt-5",
 
         messages=[
 
@@ -60,4 +62,11 @@ def solve_calculus_problem(problem: Problem) -> Solution:
         )
 
 
-    return solution
+    for step in solution.steps:
+        step.content = repair_markdown(step.content)
+
+    solution.problem = repair_markdown(solution.problem)
+
+    solution.finalAnswer = repair_markdown(solution.finalAnswer)
+
+    return solution.model_dump()

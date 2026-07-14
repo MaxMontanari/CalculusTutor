@@ -69,9 +69,11 @@ export default function Home() {
 
             if (!response.ok) {
 
-                throw new Error(
-                    "Backend error"
-                );
+                const errorText = await response.text();
+
+                console.error(errorText);
+
+                throw new Error(errorText);
 
             }
 
